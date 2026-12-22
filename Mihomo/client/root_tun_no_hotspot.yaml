@@ -38,8 +38,6 @@ ntp:
   interval: 30
 
 mixed-port: 2080
-redir-port: 9797
-tproxy-port: 9898
 ipv6: true
 allow-lan: true
 unified-delay: false
@@ -62,6 +60,8 @@ sniffer:
       ports: [443, 8443]
     QUIC:
       ports: [443, 8443]
+  skip-src-address:
+    - 192.168.0.0/12
 
 profile:
   store-selected: true
@@ -70,12 +70,13 @@ profile:
 tun:
   enable: true
   stack: gvisor
-  mtu: 9000
+  inet6-address: [fdfe:dcba:9876::1/126]
   dns-hijack:
     - any:53
     - tcp://any:53
   auto-detect-interface: true
   auto-route: true
+  auto-redirect: true
   device: mihomo
 
 hosts:
@@ -102,13 +103,14 @@ dns:
     - "tls://dot.pub"
 
 proxies:
-  - { name: "direct", type: direct, udp: true, ip-version: ipv4-prefer }
 
 proxy-groups:
   - name: "Proxy"
     type: select
     url: "http://cp.cloudflare.com/generate_204"
-    include-all: true
+    use:
+      - provider1
+      - provider2
 
 rule-providers:
   AD:
@@ -140,9 +142,10 @@ rule-providers:
     path: ./providers/rules/geoip-cn.mrs
     url: "https://raw.githubusercontent.com/Mikuu3930/meta-rules-dat/meta/geo-lite/geoip/cn.mrs"
 rules:
+  - NOT,((OR,((SRC-IP-CIDR,198.18.0.0/30,no-resolve),(SRC-IP-CIDR,fdfe:dcba:9876::1/126,no-resolve),(SRC-IP-CIDR,127.0.0.0/8,no-resolve)))),DIRECT
   - RULE-SET,AD,REJECT-DROP
   - RULE-SET,geosite-google,Proxy
-  - RULE-SET,geosite-cn,direct
-  - RULE-SET,geoip-private,direct
-  - RULE-SET,geoip-cn,direct
+  - RULE-SET,geosite-cn,DIRECT
+  - RULE-SET,geoip-private,DIRECT
+  - RULE-SET,geoip-cn,DIRECT
   - MATCH,Proxy
