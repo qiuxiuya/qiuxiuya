@@ -216,8 +216,7 @@
         "rule_set": [
           "geosite-cn"
         ],
-        "action": "resolve",
-        "strategy": "prefer_ipv4"
+        "outbound": "direct"
       },
       {
         "action": "resolve",
