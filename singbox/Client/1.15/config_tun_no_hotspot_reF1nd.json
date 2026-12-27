@@ -170,6 +170,11 @@
           "tls",
           "dns"
         ],
+        "source_ip_cidr": [
+          "198.17.0.1/30",
+          "fdfe:dcba:9876::1/126",
+          "127.0.0.0/8"
+        ],
         "action": "sniff",
         "timeout": "500ms"
       },
@@ -180,7 +185,6 @@
           "127.0.0.0/8"
         ],
         "invert": true,
-        "action": "bypass",
         "outbound": "direct"
       },
       {
@@ -228,7 +232,7 @@
       },
       {
         "action": "resolve",
-        "match_only": true
+        "route_only": true
       },
       {
         "rule_set": [
